@@ -1,20 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:productes_app/services/services.dart';
 import 'package:productes_app/widgets/widgets.dart';
+import 'package:provider/provider.dart';
+
+import 'loading_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final productsService = Provider.of<ProductsServices>(context);
+
+    if (productsService.isLoading) return LoadingScreen();
     return Scaffold(
       appBar: AppBar(
         title: Text('Productes'),
       ),
       body: ListView.builder(
-        itemCount: 10,
+        itemCount: productsService.products.length,
         itemBuilder: (BuildContext context, int index) => GestureDetector(
-          child: ProductCard(),
-          onTap: () => Navigator.of(context).pushNamed('product'),
+          child: ProductCard(product: productsService.products[index]),
+          onTap: () {
+            productsService.product = productsService.products[index].copy();
+            Navigator.of(context).pushNamed('product');
+          }
         ),
       ),
       floatingActionButton: FloatingActionButton(
